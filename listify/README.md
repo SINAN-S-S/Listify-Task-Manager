@@ -1,138 +1,129 @@
-# Listify - Task Manager (MERN Stack)
+# Listify – Task Manager
 
-A full-stack task management web application built with MongoDB, Express, React (Vite), Tailwind CSS, and Node.js.
+Listify is a full-stack task management application built using the MERN stack. Users can create an account, log in, and manage their daily tasks.
+
+## Technologies Used
+
+- Frontend: React, Vite, Tailwind CSS
+- Backend: Node.js, Express.js
+- Database: MongoDB, Mongoose
+- Authentication: JWT and bcrypt
+- Other: Axios, React Router, React Toastify
 
 ## Features
 
-- JWT authentication (Register, Login, Logout, persistent sessions)
-- Protected routes with automatic redirect to `/login`
-- Task CRUD (create, read, update, delete with confirmation)
-- Task customization: emoji icon, 13 card colors, tags (`Daily Routine`, `Study`, plus custom tags), and repeat cycle settings (Daily / Weekly with weekday multi-select / Monthly)
-- Live debounced search by title or description, combined with status filtering (`All`, `To Do`, `In Progress`, `Done`) and sidebar list filtering
-- Interactive monthly calendar widget with month/year navigation and today highlight
-- Persistent dark mode across all pages
-- Toast notifications via `react-toastify`
-- Responsive layout for desktop and mobile
+- User registration and login
+- Secure authentication using JWT
+- Protected pages
+- Create, view, edit, and delete tasks
+- Update task status
+- Add emojis and choose task colors
+- Add default and custom tags
+- Set daily, weekly, or monthly repeat options
+- Search tasks by title or description
+- Filter tasks by status and tags
+- Monthly calendar
+- Dark mode
+- Toast notifications
+- Responsive design for desktop and mobile
 
 ## Project Structure
 
 ```text
 listify/
-├── frontend/          # React + Vite + Tailwind CSS client
-├── backend/           # Node.js + Express + Mongoose REST API
+├── frontend/
+├── backend/
 ├── .gitignore
 └── README.md
 ```
 
-## Local Setup
+- `frontend` – React application and user interface.
+- `backend` – Express API, authentication, and task management.
+- `.gitignore` – Files excluded from Git.
 
-### Prerequisites
+## Installation and Setup
 
-- Node.js 18+
-- MongoDB (local instance or MongoDB Atlas connection string)
+### Requirements
 
-### 1. Backend Setup
+- Node.js
+- MongoDB
+
+### 1. Clone the Repository
 
 ```bash
-cd listify/backend
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd listify
+```
+
+### 2. Start the Backend
+
+```bash
+cd backend
 npm install
-cp .env.example .env
 ```
 
-Update `backend/.env` with your local or Atlas MongoDB URI and a strong `JWT_SECRET`:
+Create a `.env` file using the existing environment configuration example and add your MongoDB connection string and JWT secret.
 
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/listify
-JWT_SECRET=your_secret_key_here
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
-
-Start the backend server:
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-### 2. Frontend Setup
+The backend runs on port `5000`.
+
+### 3. Start the Frontend
+
+Open another terminal:
 
 ```bash
-cd listify/frontend
+cd frontend
 npm install
-cp .env.example .env
 ```
 
-Update `frontend/.env`:
+Create a `.env` file and configure the backend API URL.
 
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start the frontend development server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser.
+Open the application at:
 
-## Environment Variables
-
-### Backend (`backend/.env`)
-
-| Variable | Description | Example |
-| --- | --- | --- |
-| `PORT` | Server port for local development | `5000` |
-| `MONGO_URI` | MongoDB connection string | `mongodb+srv://...` |
-| `JWT_SECRET` | Secret key used to sign JWT tokens | `long_random_string` |
-| `JWT_EXPIRES_IN` | Token lifetime | `7d` |
-| `CLIENT_URL` | Allowed CORS origin(s), comma-separated | `https://your-app.vercel.app` |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Description | Example |
-| --- | --- | --- |
-| `VITE_API_URL` | Base URL for backend API requests | `https://your-api.vercel.app/api` |
+http://localhost:5173
 
 ## API Endpoints
 
-All `/api/tasks` routes and `/api/auth/me` require an `Authorization: Bearer <token>` header.
-
 | Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Health check |
-| `POST` | `/api/auth/register` | Register a new user and return JWT |
-| `POST` | `/api/auth/login` | Login user and return JWT |
-| `GET` | `/api/auth/me` | Get authenticated user profile |
-| `GET` | `/api/tasks` | List user tasks (`?search=`, `?status=`, `?tag=`) and counts |
-| `POST` | `/api/tasks` | Create a new task |
-| `GET` | `/api/tasks/:id` | Get a single task by ID |
-| `PUT` | `/api/tasks/:id` | Update a task (partial or full) |
-| `DELETE` | `/api/tasks/:id` | Permanently delete a task |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/auth/me` | Get logged-in user |
+| GET | `/api/tasks` | Get all tasks |
+| POST | `/api/tasks` | Create a task |
+| GET | `/api/tasks/:id` | Get a task |
+| PUT | `/api/tasks/:id` | Update a task |
+| DELETE | `/api/tasks/:id` | Delete a task |
+| GET | `/api/health` | Check server status |
 
-## Deploying to Vercel & MongoDB Atlas
+Task routes and the user profile route require a valid JWT token.
 
-### 1. MongoDB Atlas Setup
+## Deployment
 
-1. Create a free cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Create a database user with read/write permissions.
-3. Under **Network Access**, allow access from `0.0.0.0/0` so Vercel serverless functions can connect.
-4. Copy the connection string and replace `<username>` and `<password>`.
+The application can be deployed using Vercel and MongoDB Atlas.
 
-### 2. Deploy Backend (`listify/backend`)
+1. Push the project to GitHub.
+2. Create a Vercel project for the backend.
+3. Configure the required backend environment variables.
+4. Deploy the backend.
+5. Create another Vercel project for the frontend.
+6. Configure the frontend API URL with the deployed backend address.
+7. Deploy the frontend.
+8. Update the backend's allowed frontend URL and redeploy if needed.
 
-1. Push the repository to GitHub.
-2. Create a new project in Vercel, import your repo, and set **Root Directory** to `listify/backend` (or `backend` if `listify` is the repo root).
-3. `backend/vercel.json` routes all requests to `server.js`, which exports the Express app and caches the Mongoose connection across invocations.
-4. Add Environment Variables in Vercel: `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, and `CLIENT_URL` (set it to your frontend URL after the frontend is deployed, then redeploy the backend).
-5. Deploy and copy the backend URL (e.g., `https://listify-api.vercel.app`).
+Make sure all required environment variables are configured in Vercel before deployment.
 
-### 3. Deploy Frontend (`listify/frontend`)
+## Author
 
-1. Create a second project in Vercel from the same repository and set **Root Directory** to `listify/frontend` (or `frontend`).
-2. `frontend/vercel.json` configures SPA rewrites so React Router paths (`/login`, `/tasks/new`, etc.) resolve to `/index.html`.
-3. Add Environment Variable: `VITE_API_URL=https://listify-api.vercel.app/api`.
-4. Deploy and copy the frontend URL (e.g., `https://listify-app.vercel.app`).
-5. Update `CLIENT_URL` in the backend Vercel project to match the deployed frontend URL and redeploy the backend.
-
+Developed as a MERN Stack Machine Test Project.

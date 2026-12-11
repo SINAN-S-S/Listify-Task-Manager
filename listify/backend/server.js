@@ -10,10 +10,32 @@ const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 dotenv.config();
 
 const app = express();
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
-const allowedOrigins = clientUrl.split(",").map((s) => s.trim());
+const defaultOrigins = [
+    "http://localhost:5173",
+    "https://listify-task-manager-idb2.vercel.app",
+];
+const envOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+const allowedOrigins = [...new Set([...defaultOrigins, ...envOrigins])];
 
-app.use(cors({ origin: allowedOrigins, credentials: true }));
+const corsOptions = {
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
+            callback(null, true);
+        } else {
+            callback(null, false);
+        }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json());
 
 // connect db for each serverless request

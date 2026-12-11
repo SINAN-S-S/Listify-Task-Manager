@@ -86,7 +86,7 @@ const Register = () => {
             <WaveBackground />
 
             <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-3 sm:py-4">
-                <div className="w-full max-w-[440px] sm:max-w-[560px] lg:max-w-[680px] xl:max-w-[740px] lg:min-h-[590px] xl:min-h-[630px] rounded-[24px] sm:rounded-[38px] lg:rounded-[48px] bg-[#F8F9FA]/80 dark:bg-gray-900/85 shadow-[0_4px_4px_rgba(0,0,0,0.30)] px-5 sm:px-12 py-7 sm:py-9 lg:py-10 flex flex-col items-center justify-center">
+                <div className="w-full max-w-[400px] sm:max-w-[520px] lg:max-w-[630px] xl:max-w-[680px] lg:min-h-[545px] xl:min-h-[580px] rounded-[24px] sm:rounded-[38px] lg:rounded-[48px] bg-[#F8F9FA]/80 dark:bg-gray-900/85 shadow-[0_4px_4px_rgba(0,0,0,0.30)] px-5 sm:px-11 py-6 sm:py-8 flex flex-col items-center justify-center">
                     <h1 className="text-[20px] sm:text-[22px] lg:text-[24px] font-bold leading-tight text-[#1877F2] text-center">
                         Register
                     </h1>

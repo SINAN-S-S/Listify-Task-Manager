@@ -1,4 +1,4 @@
-# Listify – Task Manager
+﻿# Listify - Task Manager
 
 Listify is a full-stack task management application built using the MERN stack. Users can create an account, log in, and manage their daily tasks.
 
@@ -30,16 +30,17 @@ Listify is a full-stack task management application built using the MERN stack. 
 ## Project Structure
 
 ```text
-listify/
-├── frontend/
-├── backend/
-├── .gitignore
-└── README.md
+Listify-Task-Manager/
+└── listify/
+    ├── frontend/
+    ├── backend/
+    ├── .gitignore
+    └── README.md
 ```
 
-- `frontend` – React application and user interface.
-- `backend` – Express API, authentication, and task management.
-- `.gitignore` – Files excluded from Git.
+- `frontend` - React application and user interface.
+- `backend` - Express API, authentication, and task management.
+- `.gitignore` - Files excluded from Git.
 
 ## Installation and Setup
 
@@ -52,7 +53,7 @@ listify/
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
-cd listify
+cd Listify-Task-Manager/listify
 ```
 
 ### 2. Start the Backend
@@ -62,7 +63,7 @@ cd backend
 npm install
 ```
 
-Create a `.env` file using the existing environment configuration example and add your MongoDB connection string and JWT secret.
+Create a `.env` file and add your MongoDB connection string and JWT secret.
 
 Start the backend:
 

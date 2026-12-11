@@ -7,14 +7,14 @@ const SocialButtons = () => {
     };
 
     return (
-        <div className="flex items-center justify-center gap-5 my-6">
+        <div className="flex items-center justify-center gap-4 sm:gap-5">
             <button
                 type="button"
                 onClick={() => handleClick("Facebook")}
                 aria-label="Continue with Facebook"
-                className="w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center hover:scale-105 transition-transform"
             >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="#1877F2">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="#1877F2">
                     <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.514c-1.491 0-1.956.93-1.956 1.886v2.268h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z" />
                 </svg>
             </button>
@@ -22,9 +22,9 @@ const SocialButtons = () => {
                 type="button"
                 onClick={() => handleClick("Google")}
                 aria-label="Continue with Google"
-                className="w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center hover:scale-105 transition-transform"
             >
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24">
                     <path
                         fill="#EA4335"
                         d="M12 5c1.617 0 3.063.556 4.205 1.646l3.153-3.153C17.454 1.69 14.965.7 12 .7 7.402.7 3.433 3.337 1.498 7.18l3.672 2.848C6.046 7.42 8.774 5 12 5z"
@@ -47,10 +47,10 @@ const SocialButtons = () => {
                 type="button"
                 onClick={() => handleClick("Apple")}
                 aria-label="Continue with Apple"
-                className="w-10 h-10 rounded-full bg-white dark:bg-gray-800 shadow-sm flex items-center justify-center hover:scale-105 transition-transform"
+                className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white dark:bg-gray-800 flex items-center justify-center hover:scale-105 transition-transform"
             >
                 <svg
-                    className="w-5 h-5 text-black dark:text-white"
+                    className="w-5 h-5 sm:w-6 sm:h-6 text-black dark:text-white"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                 >

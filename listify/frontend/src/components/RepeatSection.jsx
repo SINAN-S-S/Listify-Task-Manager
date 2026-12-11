@@ -25,11 +25,10 @@ const RepeatSection = ({
                         aria-checked={repeatEnabled}
                         aria-label="Toggle repeat cycle"
                         onClick={onToggleRepeat}
-                        className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-                            repeatEnabled
+                        className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${repeatEnabled
                                 ? "bg-gray-900 dark:bg-[#1A73F0] justify-end"
                                 : "bg-gray-300 dark:bg-gray-700 justify-start"
-                        }`}
+                            }`}
                     >
                         <span className="w-4 h-4 rounded-full bg-white shadow-sm block" />
                     </button>
@@ -37,20 +36,18 @@ const RepeatSection = ({
             </div>
 
             <div
-                className={`grid grid-cols-3 bg-[#EFECE8] dark:bg-gray-800 rounded-full p-1 transition-opacity ${
-                    repeatEnabled ? "opacity-100" : "opacity-50 pointer-events-none"
-                }`}
+                className={`grid grid-cols-3 bg-[#F0EEEB] dark:bg-gray-800 rounded-full p-1 transition-opacity ${repeatEnabled ? "opacity-100" : "opacity-50 pointer-events-none"
+                    }`}
             >
                 {REPEAT_FREQUENCIES.map((item) => (
                     <button
                         key={item.value}
                         type="button"
                         onClick={() => onChangeFrequency(item.value)}
-                        className={`py-1.5 rounded-full text-xs font-medium transition-all ${
-                            frequency === item.value
+                        className={`py-1.5 rounded-full text-xs font-medium transition-all ${frequency === item.value
                                 ? "bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm"
                                 : "text-gray-600 dark:text-gray-400"
-                        }`}
+                            }`}
                     >
                         {item.label}
                     </button>
@@ -58,11 +55,10 @@ const RepeatSection = ({
             </div>
 
             <div
-                className={`flex flex-wrap items-center gap-2 transition-opacity ${
-                    repeatEnabled && frequency === "weekly"
+                className={`flex flex-wrap sm:flex-nowrap items-center sm:justify-between gap-2 transition-opacity ${repeatEnabled && frequency === "weekly"
                         ? "opacity-100"
                         : "opacity-40 pointer-events-none"
-                }`}
+                    }`}
             >
                 {WEEKDAYS.map((day) => {
                     const selected = daysOfWeek.includes(day);
@@ -72,11 +68,10 @@ const RepeatSection = ({
                             key={day}
                             type="button"
                             onClick={() => onToggleDay(day)}
-                            className={`w-8 h-8 rounded-full text-[11px] font-medium flex items-center justify-center transition-colors ${
-                                selected
-                                    ? "bg-[#E5E3DF] dark:bg-[#1A73F0] text-gray-900 dark:text-white font-semibold"
-                                    : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
-                            }`}
+                            className={`w-9 h-9 rounded-full text-[11px] font-medium flex items-center justify-center transition-colors ${selected
+                                    ? "bg-[#E5E2DC] dark:bg-[#1A73F0] text-gray-900 dark:text-white font-semibold"
+                                    : "bg-[#F7F6F4] dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200/70 dark:hover:bg-gray-700"
+                                }`}
                         >
                             {day}
                         </button>

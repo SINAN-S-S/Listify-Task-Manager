@@ -47,7 +47,7 @@ const Sidebar = ({
     };
 
     const sidebarContent = (
-        <aside className="w-64 h-full bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800 px-5 py-6 flex flex-col gap-7 overflow-y-auto">
+        <aside className="w-[260px] h-full bg-white dark:bg-gray-950 border-r border-gray-200/80 dark:border-gray-800 px-5 py-6 flex flex-col gap-6 overflow-y-auto">
             <Calendar />
 
             <div>
@@ -57,9 +57,9 @@ const Sidebar = ({
                 <button
                     type="button"
                     onClick={() => handleSelect("Today")}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm transition-colors ${
                         activeList === "Today"
-                            ? "bg-[#F4F5F7] dark:bg-gray-800 text-gray-900 dark:text-white font-medium"
+                            ? "bg-[#F8F9FB] dark:bg-gray-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] text-gray-900 dark:text-white font-medium"
                             : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-900"
                     }`}
                 >
@@ -80,9 +80,9 @@ const Sidebar = ({
                             key={item.name}
                             type="button"
                             onClick={() => handleSelect(item.name)}
-                            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                            className={`w-full flex items-center justify-between px-4 py-2.5 rounded-lg text-sm transition-colors ${
                                 activeList === item.name
-                                    ? "bg-[#F4F5F7] dark:bg-gray-800 text-gray-900 dark:text-white font-medium"
+                                    ? "bg-[#F8F9FB] dark:bg-gray-800 shadow-[0_2px_8px_rgba(0,0,0,0.04)] text-gray-900 dark:text-white font-medium"
                                     : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-900"
                             }`}
                         >

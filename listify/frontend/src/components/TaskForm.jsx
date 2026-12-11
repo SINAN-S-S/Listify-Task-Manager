@@ -81,10 +81,10 @@ const TaskForm = ({ initialData, availableTags = [], onSubmit, onCancel, loading
 
     return (
         <form onSubmit={handleSubmit} className="relative pb-20 flex flex-col gap-6">
-            {/* title, emoji picker, description, and status */}
-            <div className="flex items-center justify-between gap-4">
+            {/* title, emoji picker, status, and cancel */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="relative flex items-center gap-3">
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    <h1 className="text-[26px] font-bold text-gray-900 dark:text-white">
                         {isEditing ? "Edit Task" : "New Task"}
                     </h1>
                     <button
@@ -117,9 +117,8 @@ const TaskForm = ({ initialData, availableTags = [], onSubmit, onCancel, loading
                                         updateField("emoji", item);
                                         setShowEmojiPicker(false);
                                     }}
-                                    className={`text-xl p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 ${
-                                        formData.emoji === item ? "bg-blue-50 dark:bg-gray-800" : ""
-                                    }`}
+                                    className={`text-xl p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 ${formData.emoji === item ? "bg-blue-50 dark:bg-gray-800" : ""
+                                        }`}
                                 >
                                     {item}
                                 </button>
@@ -128,17 +127,35 @@ const TaskForm = ({ initialData, availableTags = [], onSubmit, onCancel, loading
                     )}
                 </div>
 
-                <button
-                    type="button"
-                    onClick={onCancel}
-                    className="text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
-                >
-                    Cancel
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                        Status:
+                    </span>
+                    {TASK_STATUSES.map((item) => (
+                        <button
+                            key={item.value}
+                            type="button"
+                            onClick={() => updateField("status", item.value)}
+                            className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${formData.status === item.value
+                                    ? "bg-[#1A73F0] text-white border-[#1A73F0]"
+                                    : "bg-[#F8F9FB] dark:bg-gray-900 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700"
+                                }`}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        className="ml-2 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                    >
+                        Cancel
+                    </button>
+                </div>
             </div>
 
             <div className="flex flex-col gap-3">
-                <div className="bg-[#F8F9FB] dark:bg-gray-900 rounded-xl px-4 pt-3 pb-2">
+                <div className="bg-[#F8F9FB] dark:bg-gray-900 rounded-[10px] px-5 pt-3.5 pb-2.5">
                     <input
                         type="text"
                         value={formData.title}
@@ -150,39 +167,19 @@ const TaskForm = ({ initialData, availableTags = [], onSubmit, onCancel, loading
                             }
                         }}
                         placeholder="Name your new task"
-                        className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300 dark:border-gray-700 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
+                        className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300/90 dark:border-gray-700 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
                     />
                     {titleError && <p className="text-xs text-red-500 mt-1">{titleError}</p>}
                 </div>
 
-                <div className="bg-[#F8F9FB] dark:bg-gray-900 rounded-xl px-4 pt-3 pb-2">
+                <div className="bg-[#F8F9FB] dark:bg-gray-900 rounded-[10px] px-5 pt-3.5 pb-2.5">
                     <input
                         type="text"
                         value={formData.description}
                         onChange={(e) => updateField("description", e.target.value)}
                         placeholder="Describe your new task"
-                        className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300 dark:border-gray-700 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
+                        className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300/90 dark:border-gray-700 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
                     />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-xs font-semibold text-gray-600 dark:text-gray-400 mr-1">
-                        Status:
-                    </span>
-                    {TASK_STATUSES.map((item) => (
-                        <button
-                            key={item.value}
-                            type="button"
-                            onClick={() => updateField("status", item.value)}
-                            className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
-                                formData.status === item.value
-                                    ? "bg-[#1A73F0] text-white border-[#1A73F0]"
-                                    : "bg-[#F8F9FB] dark:bg-gray-900 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700"
-                            }`}
-                        >
-                            {item.label}
-                        </button>
-                    ))}
                 </div>
             </div>
 
@@ -193,7 +190,7 @@ const TaskForm = ({ initialData, availableTags = [], onSubmit, onCancel, loading
             />
 
             {/* repeat and tags */}
-            <div className="bg-[#F8F9FB] dark:bg-gray-900 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-800 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-white dark:bg-gray-900 rounded-[16px] p-6 sm:p-8 shadow-[0_6px_24px_rgba(0,0,0,0.07)] border border-gray-100/80 dark:border-gray-800 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12">
                 <RepeatSection
                     repeatEnabled={formData.repeatEnabled}
                     onToggleRepeat={() => updateField("repeatEnabled", !formData.repeatEnabled)}

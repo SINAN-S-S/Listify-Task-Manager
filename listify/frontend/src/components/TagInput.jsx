@@ -37,8 +37,8 @@ const TagInput = ({ selectedTags = [], availableTags = [], onChange }) => {
     };
 
     return (
-        <div className="flex flex-col gap-4">
-            <div className="bg-white dark:bg-gray-800 rounded-xl px-4 pt-2.5 pb-2 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+        <div className="flex flex-col gap-5 sm:pt-3">
+            <div className="bg-white dark:bg-gray-800 rounded-[12px] px-4 pt-3 pb-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] border border-gray-100/70 dark:border-gray-700">
                 <input
                     type="text"
                     value={inputValue}
@@ -60,11 +60,10 @@ const TagInput = ({ selectedTags = [], availableTags = [], onChange }) => {
                         key={tag}
                         type="button"
                         onClick={() => toggleTag(tag)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                            selectedTags.includes(tag)
+                        className={`px-4 py-1.5 rounded-[8px] text-xs font-medium border transition-colors ${selectedTags.includes(tag)
                                 ? "bg-[#1A73F0] text-white border-[#1A73F0]"
-                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-700 hover:border-[#1A73F0]"
-                        }`}
+                                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-200/80 dark:border-gray-700 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-[#1A73F0]"
+                            }`}
                     >
                         {tag}
                     </button>
@@ -73,7 +72,7 @@ const TagInput = ({ selectedTags = [], availableTags = [], onChange }) => {
                 <button
                     type="button"
                     onClick={handleAddTag}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 hover:border-[#1A73F0] transition-colors"
+                    className="px-4 py-1.5 rounded-[8px] text-xs font-medium bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200/80 dark:border-gray-700 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-[#1A73F0] transition-colors"
                 >
                     Add More +
                 </button>

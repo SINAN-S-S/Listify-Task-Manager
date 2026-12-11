@@ -58,7 +58,7 @@ const Calendar = () => {
     }
 
     return (
-        <div className="select-none">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] border border-gray-100/80 dark:border-gray-800 select-none">
             <div className="flex items-center justify-between mb-3 px-1">
                 <button
                     type="button"

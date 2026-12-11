@@ -86,46 +86,50 @@ const Login = () => {
             <AuthHeader />
             <WaveBackground />
 
-            <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-10">
-                <div className="w-full max-w-[580px] rounded-[40px] bg-[#F8F9FB]/85 dark:bg-gray-900/90 backdrop-blur-sm shadow-[0_10px_35px_rgba(0,0,0,0.06)] border border-white/60 dark:border-gray-800 px-6 sm:px-14 py-10 sm:py-12">
-                    <h1 className="text-xl sm:text-2xl font-bold text-[#1A73F0] text-center">
+            <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-3 sm:py-4">
+                <div className="w-full max-w-[440px] sm:max-w-[560px] lg:max-w-[680px] xl:max-w-[740px] lg:min-h-[590px] xl:min-h-[630px] rounded-[24px] sm:rounded-[38px] lg:rounded-[48px] bg-[#F8F9FA]/80 dark:bg-gray-900/85 shadow-[0_4px_4px_rgba(0,0,0,0.30)] px-5 sm:px-12 py-7 sm:py-9 lg:py-10 flex flex-col items-center justify-center">
+                    <h1 className="text-[20px] sm:text-[22px] lg:text-[24px] font-bold leading-tight text-[#1877F2] text-center">
                         Login
                     </h1>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 text-center mt-2 max-w-xs mx-auto leading-relaxed">
+                    <p className="w-full max-w-[290px] sm:max-w-[320px] text-[13px] sm:text-[15px] lg:text-[16px] font-light leading-snug tracking-[0.11px] text-[#1D2220] dark:text-gray-300 text-center mt-2 sm:mt-3">
                         Welcome back! Sign in using your social account or email to continue us
                     </p>
 
-                    <SocialButtons />
+                    <div className="mt-5 sm:mt-6 lg:mt-7">
+                        <SocialButtons />
+                    </div>
 
                     <form
                         onSubmit={handleSubmit}
                         noValidate
-                        className="max-w-xs mx-auto flex flex-col gap-4 mt-4"
+                        className="w-full max-w-[360px] sm:max-w-[390px] lg:max-w-[410px] mx-auto flex flex-col gap-3.5 sm:gap-4 mt-6 sm:mt-10 lg:mt-14"
                     >
-                        <div className="bg-white dark:bg-gray-800 rounded-xl px-4 pt-3 pb-2 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                        <div className="min-h-[48px] sm:min-h-[54px] lg:min-h-[58px] bg-[#FDFDFD] dark:bg-gray-800 rounded-[10px] sm:rounded-[12px] px-4 sm:px-5 py-2 flex flex-col justify-center">
                             <input
+                                id="login-email"
                                 type="email"
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange}
                                 placeholder="Email"
                                 autoComplete="email"
-                                className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300 dark:border-gray-600 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
+                                className="w-full bg-transparent text-sm lg:text-[15px] text-[#1E1C1C]/80 dark:text-gray-100 placeholder-[#1E1C1C]/80 dark:placeholder-gray-400 border-b-[0.54px] border-black/60 dark:border-gray-600 pb-1.5 focus:outline-none focus:border-[#1877F2]"
                             />
                             {errors.email && (
                                 <p className="text-xs text-red-500 mt-1">{errors.email}</p>
                             )}
                         </div>
 
-                        <div className="bg-white dark:bg-gray-800 rounded-xl px-4 pt-3 pb-2 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                        <div className="min-h-[48px] sm:min-h-[54px] lg:min-h-[58px] bg-[#FDFDFD] dark:bg-gray-800 rounded-[10px] sm:rounded-[12px] px-4 sm:px-5 py-2 flex flex-col justify-center">
                             <input
+                                id="login-password"
                                 type="password"
                                 name="password"
                                 value={formData.password}
                                 onChange={handleChange}
                                 placeholder="Password"
                                 autoComplete="current-password"
-                                className="w-full bg-transparent text-sm text-gray-800 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 border-b border-gray-300 dark:border-gray-600 pb-1.5 focus:outline-none focus:border-[#1A73F0]"
+                                className="w-full bg-transparent text-sm lg:text-[15px] text-[#1E1C1C]/80 dark:text-gray-100 placeholder-[#1E1C1C]/80 dark:placeholder-gray-400 border-b-[0.54px] border-black/60 dark:border-gray-600 pb-1.5 focus:outline-none focus:border-[#1877F2]"
                             />
                             {errors.password && (
                                 <p className="text-xs text-red-500 mt-1">{errors.password}</p>
@@ -138,22 +142,22 @@ const Login = () => {
                             </p>
                         )}
 
-                        <div className="pt-4 flex justify-center">
+                        <div className="mt-5 sm:mt-8 lg:mt-11 flex justify-center">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="px-14 py-2.5 rounded-xl bg-[#F8F9FB] dark:bg-gray-800 hover:bg-white dark:hover:bg-gray-700 text-gray-900 dark:text-white text-sm font-semibold shadow-[0_4px_12px_rgba(0,0,0,0.08)] border border-gray-100 dark:border-gray-700 transition-all disabled:opacity-60"
+                                className="w-[164px] h-[46px] sm:w-[200px] sm:h-[54px] lg:w-[216px] lg:h-[58px] rounded-[11px] sm:rounded-[13px] bg-[#F8F9FA] dark:bg-gray-800 hover:bg-white dark:hover:bg-gray-700 text-black dark:text-white text-[17px] sm:text-[21px] lg:text-[23px] font-medium shadow-[0_4px_4px_rgba(0,0,0,0.25)] transition-all disabled:opacity-60"
                             >
                                 {loading ? "Signing in..." : "Login"}
                             </button>
                         </div>
                     </form>
 
-                    <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-6">
+                    <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-5 sm:mt-6">
                         Don&apos;t have an account?{" "}
                         <Link
                             to="/register"
-                            className="text-[#1A73F0] font-semibold hover:underline"
+                            className="text-[#1877F2] font-semibold hover:underline"
                         >
                             Register
                         </Link>

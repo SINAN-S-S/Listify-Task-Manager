@@ -33,7 +33,7 @@ const Header = ({ onMenuClick }) => {
     initials = initials.toUpperCase();
 
     return (
-        <header className="sticky top-0 z-30 w-full bg-white dark:bg-gray-950 border-b border-gray-100 dark:border-gray-800 px-4 sm:px-6 h-16 flex items-center justify-between">
+        <header className="sticky top-0 z-30 w-full bg-white dark:bg-gray-950 border-b border-gray-100 lg:border-b-0 dark:border-gray-800 px-4 sm:px-6 h-16 flex items-center justify-between">
             <div className="flex items-center gap-3">
                 <button
                     type="button"

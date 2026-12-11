@@ -6,29 +6,27 @@ const TaskCard = ({ task, onToggleDone, onStatusChange, onEdit, onDelete }) => {
 
     const textClass = darkBg ? "text-white" : "text-gray-800";
     const mutedTextClass = darkBg ? "text-white/80" : "text-gray-600";
-    const badgeBgClass = darkBg
-        ? "bg-black/25 text-white border-white/25"
-        : "bg-white/70 text-gray-700 border-gray-300/70";
+    const chipBgClass = darkBg ? "bg-black/25 text-white" : "bg-black/[0.06] text-gray-700";
 
-    let checkboxClass = "border-gray-500 bg-white/50";
+    let checkboxClass = "border-gray-600 bg-transparent";
 
     if (isDone) {
         checkboxClass = "bg-[#1A73F0] border-[#1A73F0] text-white";
     } else if (darkBg) {
-        checkboxClass = "border-white/70 bg-white/10";
+        checkboxClass = "border-white/80 bg-transparent";
     }
 
     return (
         <div
             style={{ backgroundColor: task.color || "#FEF3C7" }}
-            className="w-full rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-shadow hover:shadow-sm"
+            className="w-full rounded-[8px] px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-shadow hover:shadow-sm"
         >
             <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                 <button
                     type="button"
                     onClick={() => onToggleDone(task)}
                     aria-label={isDone ? "Mark task as todo" : "Mark task as done"}
-                    className={`w-5 h-5 mt-0.5 sm:mt-0 rounded border flex items-center justify-center shrink-0 transition-colors ${checkboxClass}`}
+                    className={`w-5 h-5 mt-0.5 sm:mt-0 rounded-[4px] border-[1.5px] flex items-center justify-center shrink-0 transition-colors ${checkboxClass}`}
                 >
                     {isDone && (
                         <svg
@@ -61,16 +59,14 @@ const TaskCard = ({ task, onToggleDone, onStatusChange, onEdit, onDelete }) => {
                             {task.title}
                         </p>
                         {task.repeat?.enabled && (
-                            <span
-                                className={`text-[11px] px-2 py-0.5 rounded-full border ${badgeBgClass}`}
-                            >
+                            <span className={`text-[11px] px-2 py-0.5 rounded-full ${chipBgClass}`}>
                                 {task.repeat.intervalLabel || task.repeat.frequency}
                             </span>
                         )}
                         {task.tags?.map((tag) => (
                             <span
                                 key={tag}
-                                className={`text-[11px] px-2 py-0.5 rounded-full border ${badgeBgClass}`}
+                                className={`text-[11px] px-2 py-0.5 rounded-full ${chipBgClass}`}
                             >
                                 {tag}
                             </span>
@@ -89,7 +85,7 @@ const TaskCard = ({ task, onToggleDone, onStatusChange, onEdit, onDelete }) => {
                     value={task.status}
                     onChange={(e) => onStatusChange(task, e.target.value)}
                     aria-label="Change task status"
-                    className={`text-xs font-medium rounded-lg px-2 py-1 border focus:outline-none cursor-pointer ${badgeBgClass}`}
+                    className={`text-xs font-medium rounded-lg px-2 py-1 focus:outline-none cursor-pointer ${chipBgClass}`}
                 >
                     {TASK_STATUSES.map((s) => (
                         <option key={s.value} value={s.value} className="text-gray-900 bg-white">

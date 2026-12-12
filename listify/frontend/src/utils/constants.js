@@ -51,6 +51,15 @@ export const EMOJI_OPTIONS = [
 
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// format local date as YYYY-MM-DD
+export const toDateKey = (date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+
+    return `${y}-${m}-${d}`;
+};
+
 // pick dark or light text based on background brightness
 export const isDarkColor = (hex) => {
     if (!hex) {

@@ -22,11 +22,7 @@ const formatUser = (user) => ({
 // register a new user
 const register = async (req, res, next) => {
     try {
-        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
-            return res.status(400).json({ message: "Invalid request body" });
-        }
-
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
         // validate input
         if (typeof name !== "string" || name.trim().length < 2) {
@@ -65,11 +61,7 @@ const register = async (req, res, next) => {
 // log in existing user
 const login = async (req, res, next) => {
     try {
-        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
-            return res.status(400).json({ message: "Invalid request body" });
-        }
-
-        const { email, password } = req.body;
+        const { email, password } = req.body || {};
 
         // validate input
         if (typeof email !== "string" || !emailRegex.test(email.trim())) {

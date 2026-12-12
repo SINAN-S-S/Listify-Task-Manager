@@ -5,6 +5,8 @@ import Calendar from "./Calendar";
 const Sidebar = ({
     activeList,
     onSelectList,
+    selectedDate = "",
+    onSelectDate,
     counts = { total: 0, dailyRoutine: 0, study: 0, tags: {} },
     isOpen,
     onClose,
@@ -46,9 +48,20 @@ const Sidebar = ({
         }
     };
 
+    // select date and close drawer
+    const handleDateSelect = (dateStr) => {
+        if (onSelectDate) {
+            onSelectDate(dateStr);
+        }
+
+        if (onClose) {
+            onClose();
+        }
+    };
+
     const sidebarContent = (
         <aside className="w-[260px] h-full bg-white dark:bg-gray-950 border-r border-gray-200/80 dark:border-gray-800 px-5 py-6 flex flex-col gap-6 overflow-y-auto">
-            <Calendar />
+            <Calendar selectedDate={selectedDate} onSelectDate={handleDateSelect} />
 
             <div>
                 <h3 className="text-xs font-bold text-gray-800 dark:text-gray-200 mb-2 px-2">

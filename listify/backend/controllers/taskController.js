@@ -11,9 +11,7 @@ const cleanTags = (tags) => {
 
     const out = [];
     for (const tag of tags) {
-        if (typeof tag !== "string") continue;
-
-        const s = tag.trim();
+        const s = String(tag).trim();
         if (s && !out.includes(s)) out.push(s);
     }
 
@@ -33,24 +31,19 @@ const parseRepeat = (repeat, fallbackFreq = "weekly") => {
 
     const frequency = repeat.frequency || "weekly";
     const isWeekly = frequency === "weekly" && Array.isArray(repeat.daysOfWeek);
-    const days = isWeekly ? repeat.daysOfWeek.filter((d) => typeof d === "string") : [];
-    const label =
-        typeof repeat.intervalLabel === "string" && repeat.intervalLabel.trim()
-            ? repeat.intervalLabel.trim()
-            : "Every week";
 
     return {
         enabled: true,
         frequency,
-        daysOfWeek: days,
-        intervalLabel: label,
+        daysOfWeek: isWeekly ? repeat.daysOfWeek : [],
+        intervalLabel: repeat.intervalLabel || "Every week",
     };
 };
 
-// get tasks with search, status, and tag filters
+// get tasks with search, status, tag, and date filters
 const getTasks = async (req, res, next) => {
     try {
-        const { search, status, tag } = req.query;
+        const { search, status, tag, date, tzOffset } = req.query;
         const filter = { user: req.user._id };
 
         if (status !== undefined && status !== "" && status !== "all") {
@@ -67,6 +60,24 @@ const getTasks = async (req, res, next) => {
             }
 
             filter.tags = tag;
+        }
+
+        if (date !== undefined && date !== "") {
+            if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+                return res.status(400).json({ message: "Invalid date filter" });
+            }
+
+            // shift day boundaries by client timezone offset so local dates match
+            const offsetMinutes = Number(tzOffset) || 0;
+            const start = new Date(`${date}T00:00:00.000Z`);
+
+            if (isNaN(start.getTime())) {
+                return res.status(400).json({ message: "Invalid date filter" });
+            }
+
+            start.setUTCMinutes(start.getUTCMinutes() + offsetMinutes);
+            const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1);
+            filter.dueDate = { $gte: start, $lte: end };
         }
 
         if (search !== undefined && search !== "") {
@@ -128,19 +139,11 @@ const getTaskById = async (req, res, next) => {
 // create a new task
 const createTask = async (req, res, next) => {
     try {
-        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
-            return res.status(400).json({ message: "Invalid request body" });
-        }
-
-        const { title, description, status, emoji, color, tags, repeat, dueDate } = req.body;
+        const { title, description, status, emoji, color, tags, repeat, dueDate } = req.body || {};
 
         // validate input
         if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({ message: "Task title is required" });
-        }
-
-        if (description !== undefined && typeof description !== "string") {
-            return res.status(400).json({ message: "Description must be a string" });
         }
 
         if (status !== undefined && status !== "") {
@@ -149,41 +152,17 @@ const createTask = async (req, res, next) => {
             }
         }
 
-        if (emoji !== undefined && typeof emoji !== "string") {
-            return res.status(400).json({ message: "Emoji must be a string" });
-        }
-
-        if (color !== undefined && typeof color !== "string") {
-            return res.status(400).json({ message: "Color must be a string" });
-        }
-
-        if (tags !== undefined && !Array.isArray(tags)) {
-            return res.status(400).json({ message: "Tags must be an array" });
-        }
-
-        if (repeat !== undefined) {
-            if (!repeat || typeof repeat !== "object" || Array.isArray(repeat)) {
-                return res.status(400).json({ message: "Invalid repeat settings" });
-            }
-
-            if (repeat.frequency && !VALID_FREQUENCIES.includes(repeat.frequency)) {
-                return res.status(400).json({ message: "Invalid repeat frequency" });
-            }
-        }
-
-        if (dueDate !== undefined && dueDate !== null && dueDate !== "") {
-            if (isNaN(Date.parse(dueDate))) {
-                return res.status(400).json({ message: "Invalid due date" });
-            }
+        if (repeat?.frequency && !VALID_FREQUENCIES.includes(repeat.frequency)) {
+            return res.status(400).json({ message: "Invalid repeat frequency" });
         }
 
         const task = await Task.create({
             user: req.user._id,
             title: title.trim(),
-            description: description ? description.trim() : "",
+            description: description ? String(description).trim() : "",
             status: status || "todo",
-            emoji: emoji && emoji.trim() ? emoji.trim() : "📖",
-            color: color && color.trim() ? color.trim() : "#FEF3C7",
+            emoji: emoji ? String(emoji).trim() || "📖" : "📖",
+            color: color ? String(color).trim() || "#FEF3C7" : "#FEF3C7",
             tags: cleanTags(tags),
             repeat: parseRepeat(repeat),
             dueDate: dueDate ? new Date(dueDate) : new Date(),
@@ -202,17 +181,13 @@ const updateTask = async (req, res, next) => {
             return res.status(400).json({ message: "Invalid task ID" });
         }
 
-        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
-            return res.status(400).json({ message: "Invalid request body" });
-        }
-
         const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
 
         if (!task) {
             return res.status(404).json({ message: "Task not found" });
         }
 
-        const { title, description, status, emoji, color, tags, repeat, dueDate } = req.body;
+        const { title, description, status, emoji, color, tags, repeat, dueDate } = req.body || {};
 
         if (title !== undefined) {
             if (typeof title !== "string" || !title.trim()) {
@@ -223,11 +198,7 @@ const updateTask = async (req, res, next) => {
         }
 
         if (description !== undefined) {
-            if (typeof description !== "string") {
-                return res.status(400).json({ message: "Description must be a string" });
-            }
-
-            task.description = description.trim();
+            task.description = description ? String(description).trim() : "";
         }
 
         if (status !== undefined) {
@@ -238,40 +209,20 @@ const updateTask = async (req, res, next) => {
             task.status = status;
         }
 
-        if (emoji !== undefined) {
-            if (typeof emoji !== "string") {
-                return res.status(400).json({ message: "Emoji must be a string" });
-            }
-
-            if (emoji.trim()) {
-                task.emoji = emoji.trim();
-            }
+        if (emoji !== undefined && String(emoji).trim()) {
+            task.emoji = String(emoji).trim();
         }
 
-        if (color !== undefined) {
-            if (typeof color !== "string") {
-                return res.status(400).json({ message: "Color must be a string" });
-            }
-
-            if (color.trim()) {
-                task.color = color.trim();
-            }
+        if (color !== undefined && String(color).trim()) {
+            task.color = String(color).trim();
         }
 
         if (tags !== undefined) {
-            if (!Array.isArray(tags)) {
-                return res.status(400).json({ message: "Tags must be an array" });
-            }
-
             task.tags = cleanTags(tags);
         }
 
         if (repeat !== undefined) {
-            if (!repeat || typeof repeat !== "object" || Array.isArray(repeat)) {
-                return res.status(400).json({ message: "Invalid repeat settings" });
-            }
-
-            if (repeat.frequency && !VALID_FREQUENCIES.includes(repeat.frequency)) {
+            if (repeat?.frequency && !VALID_FREQUENCIES.includes(repeat.frequency)) {
                 return res.status(400).json({ message: "Invalid repeat frequency" });
             }
 
@@ -279,10 +230,6 @@ const updateTask = async (req, res, next) => {
         }
 
         if (dueDate !== undefined) {
-            if (dueDate === null || dueDate === "" || isNaN(Date.parse(dueDate))) {
-                return res.status(400).json({ message: "Invalid due date" });
-            }
-
             task.dueDate = new Date(dueDate);
         }
 

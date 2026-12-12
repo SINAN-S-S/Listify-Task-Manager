@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-import { WEEKDAYS } from "../utils/constants";
+import { WEEKDAYS, toDateKey } from "../utils/constants";
 
 const MONTHS = [
     "January",
@@ -17,13 +17,31 @@ const MONTHS = [
     "December",
 ];
 
-const Calendar = () => {
+const Calendar = ({ selectedDate = "", onSelectDate }) => {
     const today = new Date();
+    const todayKey = toDateKey(today);
     const [viewDate, setViewDate] = useState(
         () => new Date(today.getFullYear(), today.getMonth(), 1),
     );
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
+
+    // jump calendar view when a date outside the current month is chosen
+    useEffect(() => {
+        if (!selectedDate) {
+            return;
+        }
+
+        const [y, m] = selectedDate.split("-").map(Number);
+
+        if (y && m) {
+            setViewDate((prev) =>
+                prev.getFullYear() === y && prev.getMonth() === m - 1
+                    ? prev
+                    : new Date(y, m - 1, 1),
+            );
+        }
+    }, [selectedDate]);
 
     // convert sunday=0..saturday=6 to monday=0..sunday=6
     const leadingDays = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -31,31 +49,58 @@ const Calendar = () => {
     const daysInPrevMonth = new Date(year, month, 0).getDate();
     const cells = [];
 
-    for (let i = leadingDays - 1; i >= 0; i--) {
+    const addCell = (cellYear, cellMonth, day, inCurrentMonth) => {
+        const cellDate = new Date(cellYear, cellMonth, day);
+        const dateKey = toDateKey(cellDate);
+        const isToday = dateKey === todayKey;
+        const isSelected = selectedDate === dateKey;
+
+        let cellClass = inCurrentMonth
+            ? "text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-100 dark:hover:bg-gray-800"
+            : "text-gray-300 dark:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800";
+
+        if (isToday && !isSelected) {
+            cellClass = "bg-[#B9F6CA] text-gray-900 font-semibold";
+        } else if (isSelected) {
+            cellClass = isToday
+                ? "bg-[#1A73F0] text-white font-semibold ring-2 ring-[#B9F6CA]"
+                : "bg-[#1A73F0] text-white font-semibold";
+        }
+
         cells.push({
-            day: daysInPrevMonth - i,
-            cellClass: "text-gray-300 dark:text-gray-600",
+            day,
+            dateKey,
+            targetMonth: new Date(cellDate.getFullYear(), cellDate.getMonth(), 1),
+            inCurrentMonth,
+            isSelected,
+            cellClass,
         });
+    };
+
+    for (let i = leadingDays - 1; i >= 0; i--) {
+        addCell(year, month - 1, daysInPrevMonth - i, false);
     }
 
     for (let d = 1; d <= daysInMonth; d++) {
-        const isToday =
-            d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
-        const cellClass = isToday
-            ? "bg-[#B9F6CA] text-gray-900 font-semibold"
-            : "text-gray-700 dark:text-gray-200 font-medium";
-
-        cells.push({ day: d, cellClass });
+        addCell(year, month, d, true);
     }
 
     const remaining = (7 - (cells.length % 7)) % 7;
 
     for (let d = 1; d <= remaining; d++) {
-        cells.push({
-            day: d,
-            cellClass: "text-gray-300 dark:text-gray-600",
-        });
+        addCell(year, month + 1, d, false);
     }
+
+    // select clicked calendar day
+    const handleDayClick = (cell) => {
+        if (!cell.inCurrentMonth) {
+            setViewDate(cell.targetMonth);
+        }
+
+        if (onSelectDate) {
+            onSelectDate(cell.dateKey);
+        }
+    };
 
     return (
         <div className="bg-white dark:bg-gray-900 rounded-2xl p-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.04)] border border-gray-100/80 dark:border-gray-800 select-none">
@@ -95,13 +140,17 @@ const Calendar = () => {
                         {day}
                     </div>
                 ))}
-                {cells.map((cell, index) => (
-                    <div key={index} className="flex items-center justify-center">
-                        <span
-                            className={`w-6 h-6 flex items-center justify-center rounded-full text-[11px] ${cell.cellClass}`}
+                {cells.map((cell) => (
+                    <div key={cell.dateKey} className="flex items-center justify-center">
+                        <button
+                            type="button"
+                            onClick={() => handleDayClick(cell)}
+                            aria-label={`Select ${cell.dateKey}`}
+                            aria-pressed={cell.isSelected}
+                            className={`w-6 h-6 flex items-center justify-center rounded-full text-[11px] transition-colors cursor-pointer ${cell.cellClass}`}
                         >
                             {cell.day}
-                        </span>
+                        </button>
                     </div>
                 ))}
             </div>

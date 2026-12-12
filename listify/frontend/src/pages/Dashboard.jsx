@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -14,6 +14,7 @@ const Dashboard = () => {
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const activeList = searchParams.get("list") || "Today";
+    const selectedDate = searchParams.get("date") || "";
     const [searchQuery, setSearchQuery] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const debouncedSearch = useDebounce(searchQuery, 300);
@@ -25,10 +26,17 @@ const Dashboard = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [taskToDelete, setTaskToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const hasLoaded = useRef(false);
+    const latestRequest = useRef(0);
 
-    // load tasks from api
+    // load tasks from api and ignore stale responses
     const fetchTasks = async () => {
-        setLoading(true);
+        const requestId = ++latestRequest.current;
+
+        if (!hasLoaded.current) {
+            setLoading(true);
+        }
+
         setError("");
 
         try {
@@ -46,28 +54,72 @@ const Dashboard = () => {
                 params.tag = activeList;
             }
 
+            if (selectedDate) {
+                params.date = selectedDate;
+                params.tzOffset = new Date().getTimezoneOffset();
+            }
+
             const res = await api.get("/tasks", { params });
+
+            if (requestId !== latestRequest.current) {
+                return;
+            }
+
+            hasLoaded.current = true;
             setTasks(res.data.tasks || []);
 
             if (res.data.counts) {
                 setCounts(res.data.counts);
             }
         } catch (err) {
+            if (requestId !== latestRequest.current) {
+                return;
+            }
+
             const message = err.response?.data?.message || "Failed to load tasks";
             setError(message);
             toast.error(message);
         } finally {
-            setLoading(false);
+            if (requestId === latestRequest.current) {
+                setLoading(false);
+            }
         }
     };
 
     useEffect(() => {
         fetchTasks();
-    }, [debouncedSearch, statusFilter, activeList]);
+    }, [debouncedSearch, statusFilter, activeList, selectedDate]);
 
     // switch sidebar list
     const handleSelectList = (listName) => {
-        setSearchParams(listName === "Today" ? {} : { list: listName });
+        if (listName === "Today") {
+            setSearchParams({});
+
+            return;
+        }
+
+        const next = { list: listName };
+
+        if (selectedDate) {
+            next.date = selectedDate;
+        }
+
+        setSearchParams(next);
+    };
+
+    // select or toggle calendar date
+    const handleSelectDate = (dateStr) => {
+        const next = {};
+
+        if (activeList !== "Today") {
+            next.list = activeList;
+        }
+
+        if (dateStr !== selectedDate) {
+            next.date = dateStr;
+        }
+
+        setSearchParams(next);
     };
 
     // update task status
@@ -101,7 +153,15 @@ const Dashboard = () => {
         }
     };
 
-    const hasFilter = searchQuery || statusFilter !== "all" || activeList !== "Today";
+    const hasFilter =
+        searchQuery || statusFilter !== "all" || activeList !== "Today" || Boolean(selectedDate);
+    const formattedDate = selectedDate
+        ? new Date(`${selectedDate}T12:00:00`).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+          })
+        : "";
     const emptyHint = hasFilter
         ? "Try clearing your search or filters, or create a new task."
         : "Click the + button at the bottom right to create your first task.";
@@ -159,12 +219,14 @@ const Dashboard = () => {
 
     return (
         <div className="min-h-screen bg-white dark:bg-gray-950 flex flex-col">
-            <Header onMenuClick={() => setSidebarOpen((prev) => !prev)} />
+            <Header onMenuClick={() => setSidebarOpen((prev) => !prev)} refreshTrigger={tasks} />
 
             <div className="flex flex-1 min-h-[calc(100vh-4rem)]">
                 <Sidebar
                     activeList={activeList}
                     onSelectList={handleSelectList}
+                    selectedDate={selectedDate}
+                    onSelectDate={handleSelectDate}
                     counts={counts}
                     isOpen={sidebarOpen}
                     onClose={() => setSidebarOpen(false)}
@@ -172,9 +234,23 @@ const Dashboard = () => {
 
                 <main className="flex-1 px-4 sm:px-8 py-6 pb-24 relative min-w-0">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                            {activeList}
-                        </h1>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                                {activeList}
+                            </h1>
+                            {formattedDate && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleSelectDate(selectedDate)}
+                                    aria-label="Clear selected date"
+                                    title="Clear date filter"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/50 text-[#1A73F0] dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
+                                >
+                                    <span>{formattedDate}</span>
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            )}
+                        </div>
                         <TaskFilters
                             searchQuery={searchQuery}
                             onSearchChange={setSearchQuery}
@@ -187,7 +263,7 @@ const Dashboard = () => {
 
                     <button
                         type="button"
-                        onClick={() => navigate("/tasks/new", { state: { counts } })}
+                        onClick={() => navigate("/tasks/new", { state: { counts, selectedDate } })}
                         aria-label="Add new task"
                         title="New Task"
                         className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 w-12 h-12 rounded-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-[0_4px_16px_rgba(0,0,0,0.14)] hover:scale-105 transition-transform flex items-center justify-center border border-gray-100 dark:border-gray-700"

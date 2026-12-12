@@ -13,6 +13,7 @@ const TaskFormPage = () => {
     const navigate = useNavigate();
     const isEditing = Boolean(id);
     const passedCounts = location.state?.counts;
+    const passedDate = location.state?.selectedDate || "";
 
     const [initialTask, setInitialTask] = useState(null);
     const [counts, setCounts] = useState(
@@ -65,12 +66,15 @@ const TaskFormPage = () => {
             if (isEditing) {
                 await api.put(`/tasks/${id}`, payload);
                 toast.success("Task updated successfully");
+                navigate("/");
             } else {
-                await api.post("/tasks", payload);
+                const body = passedDate
+                    ? { ...payload, dueDate: new Date(`${passedDate}T12:00:00`).toISOString() }
+                    : payload;
+                await api.post("/tasks", body);
                 toast.success("Task created successfully");
+                navigate(passedDate ? `/?date=${passedDate}` : "/");
             }
-
-            navigate("/");
         } catch (err) {
             toast.error(err.response?.data?.message || "Failed to save task");
         } finally {
@@ -86,6 +90,8 @@ const TaskFormPage = () => {
                 <Sidebar
                     activeList="Today"
                     onSelectList={handleSelectList}
+                    selectedDate={passedDate}
+                    onSelectDate={(dateStr) => navigate(`/?date=${dateStr}`)}
                     counts={counts}
                     isOpen={sidebarOpen}
                     onClose={() => setSidebarOpen(false)}

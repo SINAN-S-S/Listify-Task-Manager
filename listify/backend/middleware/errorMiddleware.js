@@ -27,6 +27,10 @@ const errorHandler = (err, req, res, next) => {
         message = "An account with this email already exists";
     }
 
+    if (statusCode === 500) {
+        message = "Server error";
+    }
+
     res.status(statusCode).json({ message });
 };
 
